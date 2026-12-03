@@ -1,2 +1,2 @@
-# AI-Powered-Barbell-Squat-Analysis-
+# AI-Powered-Barbell-Squat-Analysis
 Novulis Assignment 
