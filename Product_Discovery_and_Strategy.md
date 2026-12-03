@@ -1,7 +1,6 @@
 # DOCUMENT 01: Product Discovery and Strategy
 
-**Project:** Novulis, AI-Powered Barbell Squat Analysis   
-**Phase:** 1, Product Discovery, Documentation and Technical Planning   
+**Project:** Novulis, AI-Powered Barbell Squat Analysis    
 ---
 
 ## **1\. Executive Summary**
