@@ -1,4 +1,4 @@
-# Novulis | AI-Powered Barbell Squat Analysis
+<img width="3588" height="2236" alt="User_Flow_Diagram" src="https://github.com/user-attachments/assets/2b159a1f-c47a-4ddd-944c-1debef4211d2" /># Novulis | AI-Powered Barbell Squat Analysis
 
 **Turn a squat video into measurable movement evidence, rep-by-rep assessment, and explainable feedback.**
 
@@ -96,7 +96,8 @@ The primary user journey:
 ### User flow diagram
 
 <!-- Add the diagram at docs/assets/user-flow-diagram.webp -->
-![Novulis User Flow Diagram](docs/assets/user-flow-diagram.webp)
+<img width="3588" height="2236" alt="User_Flow_Diagram" src="https://github.com/user-attachments/assets/4d5db2ff-9c0a-4712-a1f5-f98af05a2097" />
+
 
 The flow includes validation, poor-framing handling, landmark occlusion, processing failures, insufficient evidence, and unassessable criteria.
 
