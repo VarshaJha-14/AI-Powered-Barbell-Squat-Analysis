@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
@@ -32,17 +33,18 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Allow local Vite dev server during development
-
-# Allow local development and deployed frontend
-import os
-
-allowed_origins = ["*"]
+# Explicit origins required when allow_credentials=True (wildcard "*" fails in browsers)
+allowed_origins = [
+    "https://novulis-site.onrender.com",
+    "http://localhost:5173",
+    "http://localhost:3000",
+]
 
 frontend_url = os.getenv("FRONTEND_URL")
-
 if frontend_url:
-    allowed_origins.append(frontend_url.rstrip("/"))
+    cleaned_url = frontend_url.rstrip("/")
+    if cleaned_url not in allowed_origins:
+        allowed_origins.append(cleaned_url)
 
 app.add_middleware(
     CORSMiddleware,
@@ -53,10 +55,17 @@ app.add_middleware(
 )
 
 
-
 @app.exception_handler(PipelineError)
 async def pipeline_error_handler(_: Request, exc: PipelineError) -> JSONResponse:
     return JSONResponse(status_code=exc.status_code, content=exc.to_dict())
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(_: Request, exc: Exception) -> JSONResponse:
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error", "error": str(exc)},
+    )
 
 
 app.include_router(meta_router)
