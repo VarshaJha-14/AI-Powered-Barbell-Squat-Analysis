@@ -1,13 +1,20 @@
 import type { JobStatus, OverlayData, PublicConfig, ResultsEnvelope, SkillDocument } from '../types'
 
+const API_BASE = (
+  (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env
+    ?.VITE_API_BASE_URL || ''
+).replace(/\/$/, '')
+
+const apiUrl = (path: string) => `${API_BASE}${path}`
+
 export async function fetchConfig(): Promise<PublicConfig> {
-  const res = await fetch('/api/config')
+  const res = await fetch(apiUrl('/api/config'))
   if (!res.ok) throw new Error('Failed to load server configuration')
   return res.json()
 }
 
 export async function fetchSkill(): Promise<SkillDocument> {
-  const res = await fetch('/api/skill')
+  const res = await fetch(apiUrl('/api/skill'))
   if (!res.ok) throw new Error('Failed to load squat skill')
   return res.json()
 }
@@ -18,7 +25,7 @@ export function uploadSquatVideo(
 ): Promise<JobStatus> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', '/api/jobs')
+    xhr.open('POST', apiUrl('/api/jobs'))
 
     xhr.upload.onprogress = (ev) => {
       if (ev.lengthComputable) {
@@ -55,7 +62,7 @@ export function uploadSquatVideo(
 }
 
 export async function startSampleJob(sampleId: string): Promise<JobStatus> {
-  const res = await fetch(`/api/samples/${encodeURIComponent(sampleId)}`, {
+  const res = await fetch(apiUrl(`/api/samples/${encodeURIComponent(sampleId)}`), {
     method: 'POST',
   })
   if (!res.ok) {
@@ -66,31 +73,31 @@ export async function startSampleJob(sampleId: string): Promise<JobStatus> {
 }
 
 export async function fetchJobStatus(jobId: string): Promise<JobStatus> {
-  const res = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`)
+  const res = await fetch(apiUrl(`/api/jobs/${encodeURIComponent(jobId)}`))
   if (!res.ok) throw new Error('Job not found')
   return res.json()
 }
 
 export async function fetchOverlay(jobId: string): Promise<OverlayData> {
-  const res = await fetch(`/api/jobs/${encodeURIComponent(jobId)}/overlay`)
+  const res = await fetch(apiUrl(`/api/jobs/${encodeURIComponent(jobId)}/overlay`))
   if (!res.ok) throw new Error('Overlay data unavailable')
   return res.json()
 }
 
 export async function fetchResults(jobId: string): Promise<ResultsEnvelope> {
-  const res = await fetch(`/api/jobs/${encodeURIComponent(jobId)}/results`)
+  const res = await fetch(apiUrl(`/api/jobs/${encodeURIComponent(jobId)}/results`))
   if (!res.ok) throw new Error('Results unavailable')
   return res.json()
 }
 
 export async function fetchEvidence(jobId: string): Promise<unknown> {
-  const res = await fetch(`/api/jobs/${encodeURIComponent(jobId)}/evidence`)
+  const res = await fetch(apiUrl(`/api/jobs/${encodeURIComponent(jobId)}/evidence`))
   if (!res.ok) throw new Error('Evidence unavailable')
   return res.json()
 }
 
 export async function reassessJob(jobId: string): Promise<ResultsEnvelope> {
-  const res = await fetch(`/api/jobs/${encodeURIComponent(jobId)}/reassess`, {
+  const res = await fetch(apiUrl(`/api/jobs/${encodeURIComponent(jobId)}/reassess`), {
     method: 'POST',
   })
   if (!res.ok) {
@@ -101,12 +108,12 @@ export async function reassessJob(jobId: string): Promise<ResultsEnvelope> {
 }
 
 export async function deleteJob(jobId: string): Promise<void> {
-  const res = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`, {
+  const res = await fetch(apiUrl(`/api/jobs/${encodeURIComponent(jobId)}`), {
     method: 'DELETE',
   })
   if (!res.ok) throw new Error('Failed to delete job')
 }
 
 export function getVideoUrl(jobId: string): string {
-  return `/api/jobs/${encodeURIComponent(jobId)}/video`
+  return apiUrl(`/api/jobs/${encodeURIComponent(jobId)}/video`)
 }
