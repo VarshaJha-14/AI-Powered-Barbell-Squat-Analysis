@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Novulis — AI-Powered Barbell Squat Analysis
 
 An evidence-grounded, side-view barbell squat biomechanics analyzer built with **FastAPI**, **PyAV**, **MediaPipe Pose Landmarker**, **OpenCV** barbell tracking, and a **React + TypeScript + Tailwind** synchronized video workbench.
@@ -54,3 +55,7 @@ Then open `http://127.0.0.1:8000`.
 ```powershell
 .\.venv\Scripts\python.exe -m pytest backend\tests -v
 ```
+=======
+# AI-Powered-Barbell-Squat-Analysis
+Novulis Assignment 
+>>>>>>> a54316913a249f4c463f798d2c5e157c4d94279a
