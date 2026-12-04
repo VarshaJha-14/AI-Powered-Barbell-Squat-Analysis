@@ -37,11 +37,7 @@ app = FastAPI(
 # Allow local development and deployed frontend
 import os
 
-allowed_origins = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "https://novulis-site.onrender.com",
-]
+allowed_origins = ["*"]
 
 frontend_url = os.getenv("FRONTEND_URL")
 
