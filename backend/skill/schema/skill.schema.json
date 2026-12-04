@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Novulis Squat Skill Schema",
+  "type": "object",
+  "required": ["version", "standard_name", "global_rules", "product_notices", "criteria"],
+  "properties": {
+    "version": { "type": "string", "minLength": 1 },
+    "standard_name": { "type": "string", "minLength": 1 },
+    "standard_scope": { "type": "string" },
+    "global_rules": {
+      "type": "object",
+      "required": ["depth_rule", "uncertainty_policy", "no_form_score", "source_page_range"],
+      "properties": {
+        "depth_rule": { "type": "string" },
+        "uncertainty_policy": { "type": "string" },
+        "no_form_score": { "type": "boolean", "const": true },
+        "source_page_range": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "product_notices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text"],
+        "properties": {
+          "id": { "type": "string" },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id", "name", "plain_name", "source", "statement",
+          "assessability", "assessability_reason", "measurements",
+          "evaluation_mode", "tolerance", "feedback_hints"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^SQ-[A-Z0-9-]+$" },
+          "name": { "type": "string", "minLength": 1 },
+          "plain_name": { "type": "string", "minLength": 1 },
+          "source": {
+            "type": "object",
+            "required": ["reference_pages", "sections"],
+            "properties": {
+              "reference_pages": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "integer", "minimum": 1, "maximum": 35 }
+              },
+              "sections": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" }
+              }
+            }
+          },
+          "statement": { "type": "string", "minLength": 1 },
+          "assessability": {
+            "type": "string",
+            "enum": ["assessable", "proxy_only", "not_assessable_side_view"]
+          },
+          "assessability_reason": { "type": "string", "minLength": 1 },
+          "measurements": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "evaluation_mode": {
+            "type": "string",
+            "enum": ["threshold", "report_only", "proxy", "not_assessable"]
+          },
+          "tolerance": {
+            "type": ["object", "null"],
+            "required": ["value", "unit", "tolerance_source"],
+            "properties": {
+              "value": { "type": "number" },
+              "direction": { "type": "string", "enum": ["above_or_equal", "below_or_equal", "abs_lte"] },
+              "unit": { "type": "string" },
+              "tolerance_source": { "type": "string", "enum": ["document", "product_default"] },
+              "source_pages": {
+                "type": "array",
+                "items": { "type": "integer", "minimum": 1, "maximum": 35 }
+              }
+            }
+          },
+          "error_priority": { "type": "integer", "minimum": 1 },
+          "approximation_notes": { "type": "string" },
+          "reference_value_context": { "type": "array" },
+          "feedback_hints": { "type": "object" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LLM Narration Output Schema",
+  "type": "object",
+  "required": ["findings", "overall_narrative"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rep", "criterion_id", "explanation", "feedback", "uncertainty_text", "evidence_ids_cited"],
+        "properties": {
+          "rep": { "type": "integer", "minimum": 1 },
+          "criterion_id": { "type": "string" },
+          "explanation": { "type": "string", "minLength": 1 },
+          "feedback": { "type": "string", "minLength": 1 },
+          "uncertainty_text": { "type": "string", "minLength": 1 },
+          "evidence_ids_cited": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "overall_narrative": { "type": "string", "minLength": 1 }
+  }
+}

@@ -1,0 +1,420 @@
+$schema: "schema/skill.schema.json"
+version: "1.0.0"
+standard_name: "Low-Bar Back Squat Technical Reference"
+standard_scope: "Side-view barbell back squat evaluation against the supplied 35-page low-bar back squat reference."
+
+global_rules:
+  depth_rule: "Hips drop below level with the top of the patellas at the bottom of the squat."
+  uncertainty_policy: "When a measurement margin falls within propagated uncertainty, or required inputs are missing/occluded/below confidence cutoff, withhold a pass/fail verdict and return cannot_assess."
+  no_form_score: true
+  source_page_range: [1, 35]
+
+product_notices:
+  - id: NOTICE-NOT-MEDICAL
+    text: "This tool assesses movement against the supplied low-bar back squat reference only. It does not provide medical advice, injury risk prediction, or load prescriptions. Stop if you experience pain and consult a qualified coach or healthcare professional."
+  - id: NOTICE-STYLE-SCOPE
+    text: "High-bar, front squat, or other squat styles are still evaluated against the supplied low-bar reference; differences in stance or bar placement do not automatically mean a movement is unsafe."
+  - id: NOTICE-2D-APPROX
+    text: "All angles and offsets are estimated in 2D image space from a single side-view camera. Camera tilt, parallax, and clothing can affect measurements."
+
+criteria:
+  - id: SQ-DEPTH
+    name: "Squat depth"
+    plain_name: "Whether your hips drop below the top of your knees (patella top)"
+    source:
+      reference_pages: [2, 15, 17, 35]
+      sections:
+        - "Figure 2-1: Depth Landmarks"
+        - "Squat Depth – Safety and Importance"
+        - "Figure 2-10: Depth Variations"
+        - "Error List: Depth"
+    statement: "At the bottom of the squat, the hip crease drops below level with the top of the patella."
+    assessability: "assessable"
+    assessability_reason: "Hip and knee landmarks are visible from a side view with disclosed joint-center approximations."
+    measurements: ["hip_vs_patella_top_vertical"]
+    evaluation_mode: "threshold"
+    tolerance:
+      value: 0.0
+      direction: "above_or_equal"
+      unit: "norm_body_scale"
+      tolerance_source: "document"
+      source_pages: [2, 15]
+    error_priority: 1
+    approximation_notes: "Pose hip joint center approximates the shorts crease apex; pose knee joint center approximates the top of the patella."
+    feedback_hints:
+      does_not_meet:
+        - text: "The reference links shallow depth to knees not shoved out, not looking down, stance issues, or not committing to depth."
+          pages: [15, 17, 35]
+      cannot_assess:
+        borderline: "Hip depth is within the measurement uncertainty window around level with the knee reference."
+        occlusion: "Hip or knee landmark was occluded or below confidence at the bottom frame."
+        video_quality: "Landmark tracking reliability was too low at the bottom position to determine depth."
+        incomplete_rep: "This repetition was cut off at the start or end of the clip."
+
+  - id: SQ-BAR-PATH
+    name: "Vertical bar path"
+    plain_name: "How straight up-and-down the barbell travels"
+    source:
+      reference_pages: [6, 7, 11]
+      sections:
+        - "Gravity and Vertical Bar Path"
+        - "Figure 2-3: Bar Path"
+        - "Balance Discussion"
+    statement: "The barbell should travel in a vertical line during the descent and ascent."
+    assessability: "assessable"
+    assessability_reason: "The barbell plate or bar end can be tracked in 2D from a side view when unoccluded."
+    measurements: ["bar_horizontal_range"]
+    evaluation_mode: "report_only"
+    tolerance: null
+    error_priority: 2
+    approximation_notes: "Tracks the visible plate hub as a 2D proxy for the bar center; subject to perspective parallax if the camera is oblique."
+    feedback_hints:
+      report_only:
+        - text: "The reference describes vertical bar travel as the mechanical goal for efficiency, without specifying a numeric horizontal deviation limit."
+          pages: [6, 7, 11]
+      cannot_assess:
+        no_tolerance_in_document: "The supplied document sets vertical travel as the principle but does not define a numeric pass/fail tolerance."
+        bar_untracked: "The barbell plate could not be reliably tracked across this repetition."
+        incomplete_rep: "Repetition boundaries are incomplete."
+
+  - id: SQ-BAR-MIDFOOT
+    name: "Bar over midfoot"
+    plain_name: "Whether the barbell stays balanced over the middle of your foot"
+    source:
+      reference_pages: [8, 10, 11, 12, 32]
+      sections:
+        - "Figure 2-4 & 2-5: Midfoot Balance"
+        - "Figure 2-6 & 2-7: Balance Geometry"
+        - "Figure 2-22: Setup and Balance"
+    statement: "The barbell remains balanced directly over the midfoot (halfway between heel and toe) throughout the range of motion."
+    assessability: "assessable"
+    assessability_reason: "Barbell horizontal position and estimated midfoot (midpoint of heel and toe) are measurable from a side view."
+    measurements: ["bar_offset_bottom", "bar_offset_max_abs"]
+    evaluation_mode: "report_only"
+    tolerance: null
+    error_priority: 3
+    reference_value_context:
+      - value: "May sit slightly forward at light loads"
+        context: "Tolerance narrows as weight increases; load is unknown from video"
+        pages: [8, 11]
+    approximation_notes: "Midfoot is derived as the midpoint between pose heel and foot-index landmarks; plate center has depth parallax relative to the foot."
+    feedback_hints:
+      report_only:
+        - text: "At lighter weights the bar may sit slightly forward of midfoot, while heavier loads pull the system toward midfoot balance."
+          pages: [8, 11]
+      cannot_assess:
+        no_tolerance_in_document: "The supplied document explains midfoot balance qualitatively and notes tolerance depends on load, which is unknown from video."
+        bar_untracked: "The barbell could not be tracked reliably during this repetition."
+        occlusion: "Heel, toe, or barbell landmarks were occluded."
+
+  - id: SQ-BACK-ANGLE
+    name: "Back angle"
+    plain_name: "How far your torso leans forward compared with the floor"
+    source:
+      reference_pages: [9, 11, 22, 33, 35]
+      sections:
+        - "Figure 2-5: Diagnostic Angles"
+        - "Figure 2-13: Bottom Position"
+        - "The Important Things You're Going to Do Wrong"
+    statement: "The torso plane is inclined relative to the horizontal floor in the low-bar squat—neither overly vertical nor horizontal."
+    assessability: "assessable"
+    assessability_reason: "Shoulder and hip landmarks define the 2D torso plane against image horizontal."
+    measurements: ["back_angle_bottom", "back_angle_start", "back_angle_mid_ascent"]
+    evaluation_mode: "report_only"
+    tolerance: null
+    error_priority: 4
+    reference_value_context:
+      - value: "about 45 degrees"
+        context: "Descriptive value for an unloaded bottom position, not a loaded pass/fail limit"
+        pages: [22]
+    approximation_notes: "Measured as the 2D angle of the shoulder-to-hip line from image horizontal; camera tilt biases this angle and spinal curvature is not captured."
+    feedback_hints:
+      does_not_meet:
+        - text: "The reference links an overly vertical back angle to a faulty mental picture of hip position or the bar sitting too high."
+          pages: [18, 35]
+      report_only:
+        - text: "The reference notes an unloaded bottom torso angle of roughly 45 degrees as descriptive context, without prescribing a universal loaded tolerance."
+          pages: [9, 22, 33]
+      cannot_assess:
+        no_tolerance_in_document: "The supplied document describes torso inclination qualitatively without a numeric pass/fail band for loaded squats."
+        occlusion: "Shoulder or hip landmarks were occluded."
+
+  - id: SQ-HIP-KNEE-ANGLE
+    name: "Hip and knee angles"
+    plain_name: "Angles at your hip and knee joints at the bottom of the squat"
+    source:
+      reference_pages: [9, 11, 12, 13, 14]
+      sections:
+        - "Figure 2-5: Diagnostic Angles"
+        - "Angle Definitions"
+        - "Low-Bar vs. Front Squat Relationships"
+    statement: "In a low-bar squat, the hip angle is more closed (torso more inclined) and the knee angle is more open compared with upright squat styles."
+    assessability: "assessable"
+    assessability_reason: "Three-point joint angles (shoulder-hip-knee and hip-knee-ankle) are measurable from side-view landmarks."
+    measurements: ["hip_angle_bottom", "knee_angle_bottom"]
+    evaluation_mode: "report_only"
+    tolerance: null
+    error_priority: 5
+    approximation_notes: "Calculated in 2D image coordinates from working-side landmarks; affected by oblique camera angles."
+    feedback_hints:
+      report_only:
+        - text: "The reference uses hip and knee angles to illustrate biomechanical relationships across squat styles rather than setting target degree limits."
+          pages: [9, 11, 12]
+      cannot_assess:
+        no_tolerance_in_document: "The supplied document presents hip and knee angles as descriptive diagnostics with no numeric tolerance."
+        occlusion: "Required joint landmarks were occluded at the bottom frame."
+
+  - id: SQ-KNEE-FORE-AFT
+    name: "Knee position relative to toes"
+    plain_name: "How far forward your knees travel past your toes at the bottom"
+    source:
+      reference_pages: [17, 20, 22]
+      sections:
+        - "Figure 2-13: Bottom Position"
+        - "Low-Bar Knees-Back Contrast"
+    statement: "In the low-bar squat, knees travel just slightly in front of the toes at the bottom rather than excessively forward."
+    assessability: "assessable"
+    assessability_reason: "Knee and toe horizontal positions can be compared in foot-length units from a side view."
+    measurements: ["knee_fore_aft_bottom"]
+    evaluation_mode: "report_only"
+    tolerance: null
+    error_priority: 6
+    approximation_notes: "Pose foot-index landmark can jitter near shoe tips; shoe length varies."
+    feedback_hints:
+      report_only:
+        - text: "The reference describes knees staying 'just a little' in front of the toes qualitatively without defining an exact distance threshold."
+          pages: [17, 22]
+      cannot_assess:
+        no_tolerance_in_document: "No numeric distance tolerance is provided in the supplied document."
+        occlusion: "Knee or toe landmark was occluded at the bottom frame."
+
+  - id: SQ-HIP-DRIVE
+    name: "Hip drive out of the bottom"
+    plain_name: "Driving your hips straight up first rather than lifting your chest"
+    source:
+      reference_pages: [1, 22, 23, 35]
+      sections:
+        - "Hip Drive Concept"
+        - "Up, Not Forward"
+        - "Error List: Chest Up / Hip Drive"
+    statement: "Ascent begins by driving the hips vertically upward out of the bottom while maintaining torso angle, rather than lifting the chest early."
+    assessability: "proxy_only"
+    assessability_reason: "Muscular intent is not observable; only an indirect kinematic proxy (early-ascent hip vs shoulder rise ratio) is measurable."
+    measurements: ["hip_drive_ratio_proxy"]
+    evaluation_mode: "proxy"
+    tolerance: null
+    error_priority: 7
+    approximation_notes: "Uses an engineering proxy (ratio of hip vertical rise to shoulder vertical rise over the first 25% of ascent), which is NOT a rule from the document."
+    feedback_hints:
+      cannot_assess:
+        no_tolerance_in_document: "Hip drive is a muscular cue without a numeric kinematic tolerance in the supplied document; shown as an experimental proxy measurement only."
+        occlusion: "Hip or shoulder landmarks were occluded during early ascent."
+
+  - id: SQ-SPINE-POSITION
+    name: "Spinal alignment"
+    plain_name: "Keeping your back flat and locked in extension"
+    source:
+      reference_pages: [22, 29, 32]
+      sections:
+        - "Back As Flat As You Can Get It"
+        - "Thoracic Extension"
+        - "Figure 2-22: Setup"
+    statement: "The back is held flat in rigid extension throughout the squat without thoracic or lumbar rounding."
+    assessability: "not_assessable_side_view"
+    assessability_reason: "A 2D pose model provides only shoulder and hip endpoints and cannot resolve spinal curvature or lumbar/thoracic flexion."
+    measurements: []
+    evaluation_mode: "not_assessable"
+    tolerance: null
+    error_priority: 8
+    feedback_hints:
+      cannot_assess:
+        not_side_view_observable: "2D pose landmarks do not capture spinal segments or curvature; visual coach review is required."
+
+  - id: SQ-CHEST-ELBOWS
+    name: "Chest up and elbow position"
+    plain_name: "Lifting your chest and keeping elbows up to trap the bar"
+    source:
+      reference_pages: [29, 30, 31]
+      sections:
+        - "Figure 2-20: Upper Back Tightness"
+        - "Chest and Elbows"
+    statement: "Chest is lifted and elbows are raised behind the torso to create a tight shelf for the bar."
+    assessability: "not_assessable_side_view"
+    assessability_reason: "Arms and elbows are frequently occluded by plates or torso in a side view and depend on 3D shoulder rotation."
+    measurements: []
+    evaluation_mode: "not_assessable"
+    tolerance: null
+    error_priority: 9
+    feedback_hints:
+      cannot_assess:
+        not_side_view_observable: "Elbow and upper-back shelf tightness are frequently occluded by plates and cannot be reliably assessed from side-view 2D pose."
+
+  - id: SQ-GAZE
+    name: "Eye gaze direction"
+    plain_name: "Looking down at a floor point 4–5 feet ahead"
+    source:
+      reference_pages: [23, 24, 25, 26, 32, 35]
+      sections:
+        - "Figure 2-15: Gaze Direction"
+        - "Gaze Correction"
+        - "Error List: Looking Up"
+    statement: "Eyes stay fixed on a point on the floor about 4–5 feet ahead throughout the lift rather than looking up."
+    assessability: "not_assessable_side_view"
+    assessability_reason: "2D pose estimation does not track eye gaze direction and the floor target point is outside the camera frame."
+    measurements: []
+    evaluation_mode: "not_assessable"
+    tolerance: null
+    error_priority: 10
+    feedback_hints:
+      cannot_assess:
+        not_side_view_observable: "Eye gaze cannot be determined from 2D body landmarks; the floor target point is outside the frame."
+
+  - id: SQ-BAR-PLACEMENT
+    name: "Low-bar placement on back"
+    plain_name: "Barbell resting just below the spine of the scapula"
+    source:
+      reference_pages: [13, 29, 30, 35]
+      sections:
+        - "Lowest Secure Position"
+        - "Figure 2-19: Bar Placement"
+        - "Error List: Bar Too High"
+    statement: "The barbell sits securely just below the spine of the scapula (across the rear deltoids)."
+    assessability: "not_assessable_side_view"
+    assessability_reason: "Scapular anatomy is occluded by plates, hands, and clothing in a side view; 2D pose cannot distinguish high-bar vs low-bar placement."
+    measurements: []
+    evaluation_mode: "not_assessable"
+    tolerance: null
+    error_priority: 11
+    feedback_hints:
+      cannot_assess:
+        not_side_view_observable: "Scapular spine anatomy is not visible in 2D pose and is typically occluded by barbell plates from the side."
+
+  - id: SQ-STANCE
+    name: "Stance width and toe angle"
+    plain_name: "Heels shoulder-width apart with toes turned out ~30 degrees"
+    source:
+      reference_pages: [14, 19, 20, 32]
+      sections:
+        - "Stance Mechanics"
+        - "Figure 2-12: Stance Width and Toe Out"
+    statement: "Heels are placed approximately shoulder-width apart with toes pointed outward about 30 degrees."
+    assessability: "not_assessable_side_view"
+    assessability_reason: "Stance width and toe-out angle lie in the frontal/transverse planes and are foreshortened in a side-view recording."
+    measurements: []
+    evaluation_mode: "not_assessable"
+    tolerance: null
+    error_priority: 12
+    feedback_hints:
+      cannot_assess:
+        not_side_view_observable: "Stance width and toe angle require a front or 45-degree view; a side view foreshortens lateral foot spacing."
+
+  - id: SQ-KNEE-TRACK
+    name: "Knee tracking over feet"
+    plain_name: "Shoving knees outward in line with your toes"
+    source:
+      reference_pages: [14, 22, 33]
+      sections:
+        - "Knees Out"
+        - "Stance and Femur Tracking"
+    statement: "Knees are pushed outward throughout the squat so thighs track parallel to the feet without caving inward."
+    assessability: "not_assessable_side_view"
+    assessability_reason: "Knee valgus/varus and toe-line tracking occur in the frontal plane and cannot be observed from a side camera."
+    measurements: []
+    evaluation_mode: "not_assessable"
+    tolerance: null
+    error_priority: 13
+    feedback_hints:
+      cannot_assess:
+        not_side_view_observable: "Frontal-plane knee tracking (knees caving in or tracking over toes) is not visible from a side view."
+
+  - id: SQ-GRIP-WRIST
+    name: "Grip width and straight wrists"
+    plain_name: "Thumbs on top of the bar with straight wrists"
+    source:
+      reference_pages: [27, 28, 29]
+      sections:
+        - "Figure 2-17 & 2-18: Thumbless Grip and Straight Wrists"
+    statement: "Hands take a narrow grip with thumbs on top of the bar and wrists kept straight in line with the forearms."
+    assessability: "not_assessable_side_view"
+    assessability_reason: "Hand, thumb, and wrist alignment are occluded by plates or unresolved in side-view pose estimation."
+    measurements: []
+    evaluation_mode: "not_assessable"
+    tolerance: null
+    error_priority: 14
+    feedback_hints:
+      cannot_assess:
+        not_side_view_observable: "Grip, thumb placement, and wrist extension are occluded or too small to resolve in a side-view squat video."
+
+  - id: SQ-RACK-HEIGHT
+    name: "Rack height setup"
+    plain_name: "J-hooks set at approximately mid-sternum height"
+    source:
+      reference_pages: [26, 27, 35]
+      sections:
+        - "Rack Setup"
+        - "Error List: Rack Too High"
+    statement: "The barbell rests in the rack at approximately mid-sternum height so the lifter can unrack without rising onto toes."
+    assessability: "not_assessable_side_view"
+    assessability_reason: "Equipment rack setup often occurs before the clip starts and mid-sternum hook alignment is not reliably measurable."
+    measurements: []
+    evaluation_mode: "not_assessable"
+    tolerance: null
+    error_priority: 15
+    feedback_hints:
+      cannot_assess:
+        not_side_view_observable: "Rack hook height relative to the sternum is an equipment setup check that typically occurs outside the active squat reps."
+
+  - id: SQ-UNRACK-WALKOUT
+    name: "Unrack and walk-out"
+    plain_name: "Unracking with both feet under the bar and taking minimal steps back"
+    source:
+      reference_pages: [31, 32]
+      sections:
+        - "Figure 2-21: Unracking"
+        - "The Walk-Out"
+    statement: "Both feet are positioned evenly under the bar to unrack, followed by a controlled one- or two-step walk-out."
+    assessability: "not_assessable_side_view"
+    assessability_reason: "Clips frequently crop the unrack, and the far foot is occluded during side-view unracking."
+    measurements: []
+    evaluation_mode: "not_assessable"
+    tolerance: null
+    error_priority: 16
+    feedback_hints:
+      cannot_assess:
+        not_side_view_observable: "Side-view clips often omit the unrack and occlude the far foot, preventing reliable assessment of foot symmetry and step count."
+
+  - id: SQ-RACKING
+    name: "Forward re-racking"
+    plain_name: "Walking forward into the uprights rather than stepping backward"
+    source:
+      reference_pages: [30, 33]
+      sections:
+        - "Racking the Bar"
+    statement: "At the end of the set, the lifter walks forward until the bar contacts the rack uprights before lowering it."
+    assessability: "not_assessable_side_view"
+    assessability_reason: "Many recordings end after the final rep before re-racking occurs."
+    measurements: []
+    evaluation_mode: "not_assessable"
+    tolerance: null
+    error_priority: 17
+    feedback_hints:
+      cannot_assess:
+        not_side_view_observable: "Re-racking frequently occurs after the recording stops or outside the active rep boundaries."
+
+  - id: SQ-PROTOCOL
+    name: "Warm-up and set protocol"
+    plain_name: "Starting with an empty bar and performing sets of five"
+    source:
+      reference_pages: [30, 33]
+      sections:
+        - "Training Protocol"
+    statement: "Training sessions begin with the empty bar and progress in structured sets of five."
+    assessability: "not_assessable_side_view"
+    assessability_reason: "Multi-set programming and bar load cannot be verified from a single squat clip."
+    measurements: []
+    evaluation_mode: "not_assessable"
+    tolerance: null
+    error_priority: 18
+    feedback_hints:
+      cannot_assess:
+        not_side_view_observable: "Set progression and bar weight across a workout are outside the scope of a single video clip."

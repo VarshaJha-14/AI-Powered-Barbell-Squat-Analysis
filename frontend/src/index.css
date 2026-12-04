@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root { font-family: 'Inter', system-ui, sans-serif; color-scheme: light; }
+  body { @apply bg-paper text-stone-900 antialiased; font-size: 15px; line-height: 1.55; }
+  h1, h2, h3, .font-display { font-family: 'Bricolage Grotesque', 'Inter', sans-serif; letter-spacing: -0.02em; }
+  .font-mono-tech { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+}
+@layer components {
+  .card { @apply rounded-xl border border-stone-200 bg-white shadow-sm; }
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 999px; }
