@@ -1,4 +1,3 @@
-<img width="3588" height="2236" alt="User_Flow_Diagram" src="https://github.com/user-attachments/assets/2b159a1f-c47a-4ddd-944c-1debef4211d2" /># Novulis | AI-Powered Barbell Squat Analysis
 
 **Turn a squat video into measurable movement evidence, rep-by-rep assessment, and explainable feedback.**
 
